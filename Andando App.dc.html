@@ -338,7 +338,7 @@ input,textarea{font-family:'Nunito',system-ui,sans-serif}input::placeholder,text
 <sc-if value="{{ tk.multi }}" hint-placeholder-val="{{ false }}"><div style="display:flex;background:#F1EBE1;border-radius:16px;padding:4px;gap:4px">
 <sc-for list="{{ tk.tabs }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.pick }}" style="all:unset;cursor:pointer;flex:1;text-align:center;font-size:14px;font-weight:800;padding:10px;border-radius:12px;background:{{ p.bg }}">{{ p.label }}</button></sc-for>
 </div></sc-if>
-<div role="img" aria-label="Ticket code" style="flex:1;min-height:0;background:center / contain no-repeat url({{ tk.img }});image-rendering:pixelated"></div>
+<img src="{{ tk.img }}" alt="Ticket code" style="display:block;flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated">
 <div style="text-align:center;font-size:12.5px;font-weight:700;color:#8A8076">Turn your screen brightness up · works with no signal</div>
 </div>
 </sc-if>
