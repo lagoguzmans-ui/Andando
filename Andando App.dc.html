@@ -264,6 +264,8 @@ input,textarea{font-family:'Nunito',system-ui,sans-serif}input::placeholder,text
 </div>
 <sc-if value="{{ qIsStay }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#8A8076">CHECKOUT DATE<input type="date" value="{{ q.endDate }}" onChange="{{ qSet.endDate }}" style="all:unset;font-size:15px;font-weight:700;color:#2A2622;background:#FFFFFF;border:1.5px solid #F1EBE1;border-radius:14px;padding:11px 12px"></label></sc-if>
 <input value="{{ q.ref }}" onChange="{{ qSet.ref }}" placeholder="Booking reference (optional)" style="all:unset;font-size:15px;font-weight:700;background:#FFFFFF;border:1.5px solid #F1EBE1;border-radius:14px;padding:12px 14px">
+<sc-if value="{{ qHasSeat }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#7A7168">SEAT<input value="{{ q.seat }}" onChange="{{ qSet.seat }}" placeholder="e.g. 12A, 12B" style="all:unset;font-size:15px;font-weight:700;color:#2A2622;background:#FFFFFF;border:1.5px solid #F1EBE1;border-radius:14px;padding:12px 14px"></label></sc-if>
+<sc-if value="{{ qHasBags }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#7A7168">LUGGAGE<input value="{{ q.bags }}" onChange="{{ qSet.bags }}" placeholder="e.g. cabin bag only, or 1 checked 23 kg" style="all:unset;font-size:15px;font-weight:700;color:#2A2622;background:#FFFFFF;border:1.5px solid #F1EBE1;border-radius:14px;padding:12px 14px"></label></sc-if>
 <div style="display:flex;flex-direction:column;gap:2px">
 <sc-for list="{{ qChecks }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.toggle }}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 2px"><span style="width:24px;height:24px;border-radius:8px;box-sizing:border-box;border:{{ c.bd }};background:{{ c.bg }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800">{{ c.tick }}</span><span style="font-size:14.5px;font-weight:800">{{ c.label }}</span></button></sc-for>
 </div>
@@ -275,8 +277,9 @@ input,textarea{font-family:'Nunito',system-ui,sans-serif}input::placeholder,text
 <div style="font-size:12px;font-weight:800;color:#B4472F;letter-spacing:.04em">WAIT, THIS LOOKS ALREADY IN ANDANDO!</div>
 <div style="font-size:17px;font-weight:800;line-height:1.35;text-wrap:pretty">{{ dupText }}</div>
 </div>
+<button onClick="{{ dupUpdate }}" style="all:unset;cursor:pointer;flex:none;text-align:center;font-size:15px;font-weight:800;padding:15px;border-radius:18px;background:#8A5A3B;color:#FFFFFF">Update it with these details</button>
 <div style="flex:none;display:flex;gap:10px">
-<button onClick="{{ dupShow }}" style="all:unset;cursor:pointer;flex:1;text-align:center;font-size:15px;font-weight:800;padding:15px;border-radius:18px;background:#8A5A3B;color:#FFFFFF">Show it</button>
+<button onClick="{{ dupShow }}" style="all:unset;cursor:pointer;flex:1;text-align:center;font-size:15px;font-weight:800;padding:15px;border-radius:18px;background:#F1EBE1">Show it</button>
 <button onClick="{{ dupAdd }}" style="all:unset;cursor:pointer;text-align:center;font-size:14.5px;font-weight:800;padding:15px 18px;border-radius:18px;background:#F1EBE1">Add anyway</button>
 </div>
 </sc-if>
@@ -335,6 +338,11 @@ input,textarea{font-family:'Nunito',system-ui,sans-serif}input::placeholder,text
 <span style="font-size:12px;font-weight:800;padding:6px 11px;border-radius:10px;background:{{ tk.tileBg }};color:{{ tk.tileFg }};letter-spacing:.05em;white-space:nowrap">{{ tk.kind }} · OFFLINE</span>
 </div>
 <div><div style="font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1">{{ tk.title }}</div><div style="font-size:14px;color:#7A7168;margin-top:4px">{{ tk.sub }}</div></div>
+<sc-if value="{{ tk.hasInfo }}" hint-placeholder-val="{{ false }}"><div style="flex:none;display:flex;gap:8px">
+<sc-for list="{{ tk.info }}" as="f" hint-placeholder-count="2"><div style="flex:{{ f.grow }} 1 0;min-width:0;background:#FFF2B3;color:#5E3B24;border-radius:16px;padding:11px 14px;box-sizing:border-box"><div style="font-size:11.5px;font-weight:800;letter-spacing:.05em">{{ f.k }}</div>
+<sc-if value="{{ f.has }}" hint-placeholder-val="{{ true }}"><div style="font-size:{{ f.size }};font-weight:800;line-height:1.25;margin-top:2px;overflow-wrap:anywhere">{{ f.v }}</div></sc-if>
+<sc-if value="{{ f.missing }}" hint-placeholder-val="{{ false }}"><button onClick="{{ f.add }}" style="all:unset;cursor:pointer;font-size:15px;font-weight:800;line-height:1.25;padding:6px 0;text-decoration:underline">Not saved · add</button></sc-if></div></sc-for>
+</div></sc-if>
 <sc-if value="{{ tk.multi }}" hint-placeholder-val="{{ false }}"><div style="display:flex;background:#F1EBE1;border-radius:16px;padding:4px;gap:4px">
 <sc-for list="{{ tk.tabs }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.pick }}" style="all:unset;cursor:pointer;flex:1;text-align:center;font-size:14px;font-weight:800;padding:10px;border-radius:12px;background:{{ p.bg }}">{{ p.label }}</button></sc-for>
 </div></sc-if>
@@ -375,8 +383,8 @@ const addDays = (s,n) => { const d = dt(s); d.setDate(d.getDate()+n); return iso
 const b64 = buf => { let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
 const enc = encodeURIComponent;
 const PROMPT = today => `Today is ${today} (${DOWL[dt(today).getDay()]}). You help two Spanish travellers log their travel. Extract every booking, plan or event from the input. It may be a ticket, booking confirmation, screenshot, voice note or typed note, in Spanish, English or any language.
-Return ONLY JSON: {"heard":"transcript if audio, else empty","items":[{"type":"flight|train|bus|ferry|ride|stay|event|other","title":"short, e.g. 'Lisboa → Barcelona', hotel name, or event name","from":"","to":"city or place","date":"YYYY-MM-DD","time":"HH:MM 24h or empty","endDate":"YYYY-MM-DD checkout/return or empty","endTime":"HH:MM or empty","operator":"airline/company/platform","number":"flight or train number like TP1032","ref":"booking reference","seat":"","address":"","passengers":["names"],"booked":true if it is a confirmation or ticket, false if only an intention}]}
-Resolve relative dates (mañana, el viernes, next Tuesday) from today. A return trip is two items. If nothing travel-related is found return {"heard":"","items":[]}.`;
+Return ONLY JSON: {"heard":"transcript if audio, else empty","items":[{"type":"flight|train|bus|ferry|ride|stay|event|other","title":"short, e.g. 'Lisboa → Barcelona', hotel name, or event name","from":"","to":"city or place","date":"YYYY-MM-DD","time":"HH:MM 24h or empty","endDate":"YYYY-MM-DD checkout/return or empty","endTime":"HH:MM or empty","operator":"airline/company/platform","number":"flight or train number like TP1032","ref":"booking reference","seat":"all seats in passenger order, e.g. '12A, 12B', with coach for trains, or empty","bags":"luggage allowance, or empty","address":"","passengers":["names"],"booked":true if it is a confirmation or ticket, false if only an intention}]}
+Resolve relative dates (mañana, el viernes, next Tuesday) from today. A return trip is two items. For "bags", say briefly in English what the document states is included or not included, e.g. "1 cabin bag 10 kg + 1 checked 23 kg" or "Cabin bag only, no checked bag". If the document does not mention luggage, leave "bags" empty. Never guess a seat or luggage. If nothing travel-related is found return {"heard":"","items":[]}.`;
 
 class Component extends DCLogic {
   state = { phase:'boot', err:'', cfgDraft:'', user:null, me:{}, partner:null, items:[], cl:[], tab:'upcoming',
@@ -634,11 +642,37 @@ class Component extends DCLogic {
   }
 
   norm(it){
+    const txt = v => (Array.isArray(v)?v.filter(Boolean).join(', '):String(v||'')).trim().slice(0,120);
     const type = T[it.type] ? it.type : 'other';
     const title = (it.title || [it.from,it.to].filter(Boolean).join(' → ') || T[type].l).slice(0,90);
     return {type, title, from:it.from||'', to:it.to||'', date:/^\d{4}-\d\d-\d\d$/.test(it.date||'')?it.date:this.state.sel, time:/^\d\d:\d\d$/.test(it.time||'')?it.time:'',
-      endDate:/^\d{4}-\d\d-\d\d$/.test(it.endDate||'')?it.endDate:'', endTime:it.endTime||'', operator:it.operator||'', number:it.number||'', ref:it.ref||'', seat:it.seat||'', address:it.address||'',
+      endDate:/^\d{4}-\d\d-\d\d$/.test(it.endDate||'')?it.endDate:'', endTime:it.endTime||'', operator:it.operator||'', number:it.number||'', ref:it.ref||'', seat:txt(it.seat), bags:txt(it.bags), address:it.address||'',
       passengers:Array.isArray(it.passengers)?it.passengers.slice(0,6):[], status: it.booked===false ? 'planned' : (it.booked ? 'booked' : 'planned'), both: it.both!==false};
+  }
+  editItem(it){ const pid=this.state.me.partnerUid; this.setState({ticketId:null, sheet:'quick', q:{id:it.id,type:it.type,title:it.title,date:it.date,time:it.time||'',endDate:it.endDate||'',ref:it.ref||'',seat:it.seat||'',bags:it.bags||'',both:!pid||(it.who||[]).includes(pid),booked:it.status==='booked'}}); }
+  // Fills an existing booking from a re-read ticket. Matches on type and day, so a return leg with the same reference is never mixed up.
+  async mergeDup(x){
+    const low = v => String(v||'').replace(/\s/g,'').toLowerCase(); const got = []; let hits = 0;
+    this.setState({dup:null, sheet:null});
+    try{
+      for(let k=0;k<x.list.length;k++){
+        const n = x.list[k]; const same = this.state.items.filter(i=>i.type===n.type && i.date===n.date);
+        const it = same.find(i=>n.number && low(i.number)===low(n.number)) || same.find(i=>n.time && i.time===n.time) || (same.length===1 && !(n.number && same[0].number) ? same[0] : null);
+        if(!it) continue; hits++;
+        const patch = {}; const had = it.passengers||[], now = n.passengers||[];
+        const other = had.length>0 && now.length>0 && !now.some(a=>had.some(b=>low(a)===low(b)));
+        ['time','endTime','from','to','operator','number','ref','address'].forEach(f=>{ if(n[f] && !it[f]) patch[f]=n[f]; });
+        ['seat','bags'].forEach(f=>{ if(!n[f] || low(n[f])===low(it[f])) return; patch[f] = other && it[f] ? (low(it[f]).includes(low(n[f])) ? it[f] : `${it[f]}, ${n[f]}`) : n[f]; });
+        if(now.length && !had.length) patch.passengers = now; else if(other) patch.passengers = [...had,...now].slice(0,6);
+        const codes = k===0 ? (x.extra.codes||[]) : [], cur = it.codes||[];
+        const fresh = codes.filter(c=>!cur.some(z=>z.text===c.text));
+        if(fresh.length && (!cur.length || other)) patch.codes = [...cur,...fresh].slice(0,4);
+        else if(k===0 && x.extra.page && !cur.length && !it.page) patch.page = x.extra.page;
+        if(patch.seat) got.push('seat '+patch.seat); if(patch.bags) got.push('luggage'); if(patch.codes||patch.page) got.push('QR');
+        if(Object.keys(patch).length) await this.upd(it.id, patch, 'updated it from a ticket');
+      }
+      this.showToast(!hits ? 'Could not match it to a saved trip on that day. Use Edit instead.' : got.length ? `Updated: ${got.join(', ')} ✓` : 'No new seat or luggage found in that. Use Edit to type it in.', null);
+    }catch(e){ this.fail(e); }
   }
   findDup(n){
     return this.state.items.find(i => (n.ref && i.ref && i.ref.replace(/\s/g,'').toLowerCase()===n.ref.replace(/\s/g,'').toLowerCase())
@@ -700,7 +734,7 @@ class Component extends DCLogic {
     if(i.address) L.push({label:'Open address in Maps', url:`https://www.google.com/maps/search/?api=1&query=${enc(i.address)}`});
     return L;
   }
-  blankQ(type){ return {type:type||'other', title:'', date:this.state.sel, time:'', endDate:'', ref:'', both:true, booked:false}; }
+  blankQ(type){ return {type:type||'other', title:'', date:this.state.sel, time:'', endDate:'', ref:'', seat:'', bags:'', both:true, booked:false}; }
 
   renderVals(){
     const s = this.state, today = iso(new Date());
@@ -753,7 +787,7 @@ class Component extends DCLogic {
 
     const it = s.items.find(i=>i.id===s.detailId);
     const d = it ? (()=>{ const t=T[it.type]||T.other, booked=it.status==='booked', hasP = pid && (it.who||[]).includes(pid);
-      const facts = [['DATE',this.dayName(it.date)],['TIME',it.time],['FROM',it.from],['TO',it.to],[it.type==='stay'?'CHECKOUT':'RETURN / END',it.endDate?this.dayName(it.endDate)+(it.endTime?' '+it.endTime:''):''],['COMPANY',it.operator],['NUMBER',it.number],['REF',it.ref],['SEAT',it.seat],['ADDRESS',it.address],['PASSENGERS',(it.passengers||[]).join(', ')]].filter(f=>f[1]).map(([k,v])=>({k,v}));
+      const facts = [['DATE',this.dayName(it.date)],['TIME',it.time],['FROM',it.from],['TO',it.to],[it.type==='stay'?'CHECKOUT':'RETURN / END',it.endDate?this.dayName(it.endDate)+(it.endTime?' '+it.endTime:''):''],['COMPANY',it.operator],['NUMBER',it.number],['REF',it.ref],['SEAT',it.seat],['LUGGAGE',it.bags],['ADDRESS',it.address],['PASSENGERS',(it.passengers||[]).join(', ')]].filter(f=>f[1]).map(([k,v])=>({k,v}));
       const links = this.links(it);
       return {kind:t.k,tileBg:t.bg,tileFg:t.fg,title:it.title, when:`${this.dayName(it.date)}${it.time?' · '+it.time:''}`,
         pill: booked?'Booked':'Not booked yet', pillBg: booked?'#FFF2B3':'#FCE3DC', pillFg: booked?'#5E3B24':'#B4472F',
@@ -764,13 +798,15 @@ class Component extends DCLogic {
         bookLabel: booked?'Mark not booked':'Mark as booked', bookBg: booked?'#F1EBE1':'#8A5A3B', bookFg: booked?'#2A2622':'#FFFFFF',
         toggleBooked:()=>this.upd(it.id,{status:booked?'planned':'booked'}, booked?'marked it not booked':'marked it as booked'),
         addCode:()=>{ this._codeFor = it.id; this.codeRef.current && this.codeRef.current.click(); },
-        edit:()=>this.setState({sheet:'quick', q:{id:it.id,type:it.type,title:it.title,date:it.date,time:it.time||'',endDate:it.endDate||'',ref:it.ref||'',both:hasP||!pid,booked}}),
+        edit:()=>this.editItem(it),
         remove:()=>{ if(!window.confirm(`Delete "${it.title}" for ${(it.who||[]).length>1?'both of you':'you'}?`)) return; const snap={...it}; delete snap.id; this.F.deleteDoc(this.F.doc(this.db,'items',it.id)); this.setState({sheet:null}); this.showToast('Deleted', ()=>{ this.F.setDoc(this.F.doc(this.db,'items',it.id), snap); this.showToast('Restored ✓'); }); },
         hasHist: !!(it.hist&&it.hist.length), hist:(it.hist||[]).slice().sort((a,b)=>b.at-a.at).slice(0,5).map(h=>({line:`${h.by===uid?'You':h.by==='calendar'?'Google Calendar':pname} ${h.t}`, when:this.dayName(iso(new Date(h.at)))}))}; })() : {facts:[],links:[],hist:[]};
 
     const tki = s.items.find(i=>i.id===s.ticketId);
     const tk = tki ? (()=>{ const t=T[tki.type]||T.other; const imgs = (tki.codes||[]).map(c=>c.img); if(!imgs.length && tki.page) imgs.push(tki.page); const idx=Math.min(s.codeIdx,imgs.length-1);
-      return {kind:t.k,tileBg:t.bg,tileFg:t.fg,title:tki.title,sub:`${this.dayName(tki.date)}${tki.time?' · '+tki.time:''}${tki.ref?' · ref '+tki.ref:''}`, img:imgs[idx]||'', multi:imgs.length>1,
+      const move=['flight','train','bus','ferry'].includes(tki.type);
+      const info=[['SEAT',tki.seat,2],['LUGGAGE',tki.bags,3]].filter(f=>f[1]||move).map(([k,v,grow])=>({k,v:v||'',grow,has:!!v,missing:!v,size:k==='SEAT'&&String(v).length<9?'24px':'15px',add:()=>this.editItem(tki)}));
+      return {kind:t.k,tileBg:t.bg,tileFg:t.fg,title:tki.title,sub:`${this.dayName(tki.date)}${tki.time?' · '+tki.time:''}${tki.ref?' · ref '+tki.ref:''}`, img:imgs[idx]||'', info, hasInfo:info.length>0, multi:imgs.length>1,
         tabs: imgs.map((_,k)=>({label: (tki.passengers&&tki.passengers[k]) ? tki.passengers[k].split(' ')[0] : `Code ${k+1}`, bg:k===idx?'#FFFFFF':'transparent', pick:()=>this.setState({codeIdx:k})}))}; })() : {tabs:[]};
 
     const q = s.q || this.blankQ();
@@ -836,18 +872,20 @@ class Component extends DCLogic {
       sayText:s.sayText, setSayText:e=>this.setState({sayText:e.target.value}), sendText:()=>this.sendText(),
       pickFile:()=>{ if(!s.key){ this.setState({sheet:null,tab:'settings'}); return this.showToast('Paste your Gemini key in Settings first'); } this.fileRef.current && this.fileRef.current.click(); },
       openQuick:()=>this.setState({sheet:'quick', q:this.blankQ()}),
-      q, qSet:{title:setQ('title'),date:setQ('date'),time:setQ('time'),endDate:setQ('endDate'),ref:setQ('ref')},
+      q, qSet:{title:setQ('title'),date:setQ('date'),time:setQ('time'),endDate:setQ('endDate'),ref:setQ('ref'),seat:setQ('seat'),bags:setQ('bags')},
       qTitle: q.id ? 'Edit' : 'Quick plan', qPh: q.type==='stay'?'Which city or place?':q.type==='event'?'Concert, cinema, match…':'Where to? e.g. Lisboa → Porto',
-      qTimeLabel: q.type==='stay'?'CHECK-IN TIME':'TIME', qIsStay: q.type==='stay', qChecks:checks,
+      qTimeLabel: q.type==='stay'?'CHECK-IN TIME':'TIME', qIsStay: q.type==='stay', qHasSeat:['flight','train','bus','ferry','event'].includes(q.type), qHasBags:['flight','train','bus','ferry'].includes(q.type), qChecks:checks,
       qTypes: Object.entries(T).map(([k,t])=>({label:t.l, bg:q.type===k?'#8A5A3B':'#FFFFFF', fg:q.type===k?'#FFFFFF':'#5A524A', pick:()=>this.setState(st=>({q:{...(st.q||this.blankQ()),type:k}}))})),
       qSaveBg: q.title.trim() ? '#8A5A3B' : '#D9C3B3', qSaveLabel: q.id ? 'Save changes' : (q.booked ? 'Add as booked' : 'Add as not booked'),
       saveQuick:()=>{ if(!q.title.trim()) return; const parts=q.title.split(/→|->| a | to /i).map(x=>x.trim());
-        const n = {...this.norm({type:q.type,title:q.title.trim(),from:parts.length>1?parts[0]:'',to:parts.length>1?parts[parts.length-1]:(q.type==='stay'?q.title.trim():''),date:q.date,time:q.time,endDate:q.endDate,ref:q.ref,booked:q.booked}), both:q.both, id:q.id};
+        const old = (q.id && s.items.find(i=>i.id===q.id)) || {};
+        const n = {...this.norm({endTime:old.endTime,operator:old.operator,number:old.number,address:old.address,passengers:old.passengers,seat:q.seat,bags:q.bags,type:q.type,title:q.title.trim(),from:parts.length>1?parts[0]:(old.from||''),to:parts.length>1?parts[parts.length-1]:(q.type==='stay'?q.title.trim():(old.to||'')),date:q.date,time:q.time,endDate:q.endDate,ref:q.ref,booked:q.booked}), both:q.both, id:q.id};
         n.status = q.booked?'booked':'planned';
         if(!q.id){ const dup=this.findDup(n); if(dup) return this.setState({sheet:'dup',dup:{list:[n],source:'manual',extra:{},match:dup}}); }
         this.addItems([n],'manual'); },
       dupText: s.dup ? `"${s.dup.match.title}" on ${this.dayName(s.dup.match.date)}${s.dup.match.ref?' (ref '+s.dup.match.ref+')':''}${s.dup.match.status==='booked'?' is already booked.':' is already planned.'}` : '',
       dupShow:()=>this.setState({sheet:'detail',detailId:s.dup.match.id,dup:null}),
+      dupUpdate:()=>this.mergeDup(s.dup),
       dupAdd:()=>{ const x=s.dup; this.setState({dup:null}); this.addItems(x.list,x.source,x.extra); },
       d,
       hasTicket:!!tki && !!tk.img, tk, closeTicket:()=>this.setState({ticketId:null}),
